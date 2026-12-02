@@ -628,7 +628,7 @@ class BankersApp:
         self.total_fields.pack(side='left')
 
         avail_row = self._panel_frame(parent)
-        avail_row.pack(fill='x', padx=16, pady=(2, 9))
+        avail_row.pack(fill='x', padx=16, pady=(2, 2))
         av_lbl = tk.Label(
             avail_row,
             text='AVAILABLE',
@@ -647,6 +647,29 @@ class BankersApp:
             font=FONT_MONO,
         )
         self.available_label.pack(side='left')
+
+        avail_formula = tk.Label(
+            avail_row,
+            text='= Total \u2212 \u03a3Allocation',
+            bg=self.t['panel'],
+            fg=self.t['dim'],
+            font=('Consolas', 8),
+        )
+        avail_formula.pack(side='left', padx=(10, 0))
+        self._panel_labels_dim.append(avail_formula)
+
+        formula_row = self._panel_frame(parent)
+        formula_row.pack(fill='x', padx=16, pady=(0, 8))
+        formula_lbl = tk.Label(
+            formula_row,
+            text='Work = Available   \u00b7   Need = Max \u2212 Allocation   \u00b7   Need \u2264 Work \u2192 Work += Allocation',
+            bg=self.t['panel'],
+            fg=self.t['dim'],
+            font=('Consolas', 8),
+            anchor='w',
+        )
+        formula_lbl.pack(side='left')
+        self._panel_labels_dim.append(formula_lbl)
 
     def _build_banner(self, parent: tk.Misc) -> None:
         self.banner = tk.Frame(
