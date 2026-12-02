@@ -1,66 +1,47 @@
 # Banker's Algorithm
 
-A deadlock avoidance simulator written in Python, with a console version and a GUI version.
+A deadlock avoidance simulator written in Python with a Tkinter desktop GUI.
 
 *Topic 5 - Group 3*
 
-Enter the system's resources and each process's allocation and maximum claim. The program checks whether the state is safe, then decides whether each new request can be granted. Every step of the safety check is shown.
+Enter the system's resources and each process's allocation and maximum claim. The simulator validates all state invariants, computes `Need` and `Available`, checks whether the state is safe, and evaluates resource requests and releases with step-by-step traces.
 
 ## Requirements
 
-- Python 3 (tested with 3.12)
-- Tkinter for the GUI version; no external libraries
+- Python 3.12+ with Tkinter (no external packages)
 
 ## Run
 
 From the project folder:
 
 ```bash
-python bankers_gui.py   # GUI version
-python bankers.py       # console version
+pythonw bankers_gui.pyw                   # GUI (light theme by default, no console)
+pythonw bankers_gui.pyw --theme dark      # GUI (dark theme)
+python test_bankers.py -v                 # Automated test suite
 ```
 
 ## Controls
 
-### GUI
-
 | Control | Action |
 |---|---|
-| `Create tables` | Build empty tables for the chosen number of processes and resources (1 - 10 each) |
-| `Load example` | Fill in a 5-process, 3-resource example |
-| `Check safety` | Validate the values and run the safety algorithm |
-| `Request` | Ask for resources for the selected process |
-| `Release` | Return resources held by the selected process |
-| `Edit / reset` | Unlock the tables and restore the starting allocation |
+| `Rebuild` | Resize the grid (1–12 processes, 1–10 resources) while keeping overlapping values |
+| `Load example` | Load the 5-process, 3-resource textbook example and run the safety check |
+| `Clear` | Clear all input boxes (`Total`, `Allocation`, `Max`, and `Vector`) |
+| `Check safety` | Run the safety algorithm (`Ctrl+Enter` or `F5`) |
+| `Request` | Evaluate a resource request for the selected process (`Enter` in vector fields) |
+| `Release` | Return specified resources held by the selected process |
+| `Dark theme` / `Light theme` | Switch live between light and dark palettes |
+| `Clear log` | Clear the trace pane |
 
-`Request` and `Release` are enabled after a successful `Check safety`.
-
-### Console
-
-| Input | Action |
-|---|---|
-| `r` | Request resources |
-| `l` | Release resources |
-| `s` | Show the current state and run the safety check |
-| `q` | Quit |
-
-Enter each row as numbers separated by spaces or commas, such as `10 5 7`.
-
-## How it works
-
-1. Enter Total, Allocation and Max.
-2. The program checks that allocations do not exceed Total, and that Allocation <= Max <= Total.
-3. It computes `Need = Max - Allocation` and `Available = Total - sum of Allocation`.
-4. The safety algorithm looks for an order in which every process can finish.
-5. A request is tried on a temporary copy of the state and kept only if that state is safe.
+`Need`, `Available`, and cell-level constraint violations (`Allocation > Max`, `Max > Total`, `sum(Allocation) > Total`) update live as cells are edited. The matrix viewport scrolls automatically (scrollbars, mouse wheel, and `Shift` + wheel) when larger than the panel.
 
 ## Request results
 
 | Result | Meaning |
 |---|---|
-| `GRANT` | The request fits and the new state is safe |
-| `WAIT` | Not enough Available, or granting it would make the state unsafe |
-| `ERROR` | The request exceeds the process's Need |
+| `GRANT` | Request fits `Need` and `Available`, and the tentative state is safe |
+| `WAIT` | Insufficient `Available`, or granting would leave an unsafe state (rolled back) |
+| `ERROR` | Request exceeds `Need`, is all-zero, or has invalid values/process ID |
 
 ## Example
 
@@ -74,35 +55,21 @@ Total is `10 5 7`.
 | P3 | 2 1 1 | 2 2 2 | 0 1 1 |
 | P4 | 0 0 2 | 4 3 3 | 4 3 1 |
 
-Available is `3 3 2`. The state is safe: `P1 -> P3 -> P0 -> P2 -> P4`.
+Available is `3 3 2`. Safe sequence: `P1 -> P3 -> P0 -> P2 -> P4`.
 
-Try these requests in order:
+Requests in order:
 
 | Process | Request | Result |
 |---|---|---|
 | P1 | 1 0 2 | `GRANT` |
 | P4 | 3 3 0 | `WAIT` - not enough Available |
 | P0 | 0 2 0 | `WAIT` - unsafe, rolled back |
-| P3 | 5 0 0 | `ERROR` - exceeds Need |
+| P3 | 5 0 0 | `ERROR` - exceeds maximum claim |
 
 ## Project structure
 
 | File | Responsibility |
 |---|---|
-| `bankers.py` | Console entry point and menu |
-| `bankers_gui.py` | Tkinter window, input tables and trace log |
-| `bankers_algo.py` | Validation, safety algorithm, request and release |
-| `bankers_io.py` | Console input and state formatting |
-
-## Concepts in use
-
-- **Deadlock avoidance** - a request is granted only if the system stays in a safe state.
-- **Safety algorithm** - uses Work and Finish to find a safe sequence.
-- **Resource-request algorithm** - checks Need, then Available, then safety.
-- **Separation of concerns** - both versions share the same algorithm code.
-
-## Notes
-
-- No build step or installation of packages is needed.
-- Processes and resources are numbered from 0 (`P0`, `R0`).
-- The GUI does not scroll, so large tables may not fit on a small screen.
+| `bankers_gui.pyw` | Main entry point — Tkinter desktop GUI (light theme default, live validation, trace viewer) |
+| `bankers_algo.py` | Pure validation, `derive`, `safety`, `check_request`, `release`, and structured result dataclasses |
+| `test_bankers.py` | Standard-library `unittest` suite covering algorithm logic and GUI checks |
