@@ -28,7 +28,7 @@ except ImportError as exc:
 
 from bankers_algo import (
     ERROR,
-    EXAMPLE_STATE,
+    EXAMPLE_STATES,
     GRANT,
     SafetyResult,
     check_request,
@@ -480,13 +480,28 @@ class BankersApp:
             controls, 'RESOURCES', self.m_var, self.MAX_RESOURCES
         ).pack(side='left', padx=(0, 12))
 
+        examples = self._bg_frame(controls)
+        examples.pack(side='left', padx=(0, 10))
+        ex_lbl = tk.Label(
+            examples, text='LOAD EXAMPLE', bg=self.t['bg'], fg=self.t['dim'], font=FONT_TINY
+        )
+        ex_lbl.pack(anchor='w', pady=(0, 3))
+        self._bg_labels_dim.append(ex_lbl)
+        ex_row = self._bg_frame(examples)
+        ex_row.pack(anchor='w')
+        for idx in (1, 2, 3):
+            ttk.Button(
+                ex_row,
+                text=str(idx),
+                width=3,
+                style='Ghost.TButton',
+                command=lambda i=idx: self.load_example(i),
+            ).pack(side='left', padx=(0, 4 if idx < 3 else 0))
+
         buttons = self._bg_frame(controls)
         buttons.pack(side='left', pady=(13, 0))
         ttk.Button(
             buttons, text='Rebuild', style='Ghost.TButton', command=self.rebuild
-        ).pack(side='left', padx=(0, 6))
-        ttk.Button(
-            buttons, text='Load example', style='Ghost.TButton', command=self.load_example
         ).pack(side='left', padx=(0, 6))
         ttk.Button(
             buttons, text='Clear', style='Ghost.TButton', command=self.clear_inputs
@@ -1459,9 +1474,13 @@ class BankersApp:
         except (TypeError, ValueError):
             return fallback
 
-    def load_example(self) -> None:
-        self._apply_dimensions(5, 3, EXAMPLE_STATE)
+    def load_example(self, index: int = 1) -> None:
+        state = EXAMPLE_STATES.get(index, EXAMPLE_STATES[1])
+        total = state['total']
+        alloc = state['alloc']
+        self._apply_dimensions(len(alloc), len(total), state)
         self.clear_log()
+        self._log_rule(f'EXAMPLE {index}')
         self.check_safety()
 
     def _build_action_fields(self) -> None:

@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 from bankers_algo import (
     ERROR,
     EXAMPLE_STATE,
+    EXAMPLE_STATES,
     GRANT,
     WAIT,
     check_max,
@@ -81,6 +82,32 @@ class TestSafetyAndSequences(unittest.TestCase):
         self.assertEqual(res.work_start, (3, 3, 2))
         self.assertEqual(res.work_end, (10, 5, 7))
         self.assertEqual(res.finish_end, (True, True, True, True, True))
+
+    def test_builtin_examples_1_2_3(self) -> None:
+        # Example 1: 5x3 textbook safe state
+        ex1 = EXAMPLE_STATES[1]
+        n1, a1 = derive(ex1['total'], ex1['alloc'], ex1['maxim'])  # type: ignore[arg-type]
+        s1 = safety(n1, ex1['alloc'], a1)  # type: ignore[arg-type]
+        self.assertEqual(a1, [3, 3, 2])
+        self.assertTrue(s1.safe)
+        self.assertEqual(s1.sequence, (1, 3, 0, 2, 4))
+
+        # Example 2: 4x3 unsafe state (P0 finishes, P1/P2/P3 blocked)
+        ex2 = EXAMPLE_STATES[2]
+        n2, a2 = derive(ex2['total'], ex2['alloc'], ex2['maxim'])  # type: ignore[arg-type]
+        s2 = safety(n2, ex2['alloc'], a2)  # type: ignore[arg-type]
+        self.assertEqual(a2, [1, 1, 1])
+        self.assertFalse(s2.safe)
+        self.assertEqual(s2.sequence, (0,))
+        self.assertEqual(s2.blocked, (1, 2, 3))
+
+        # Example 3: 4x4 safe state
+        ex3 = EXAMPLE_STATES[3]
+        n3, a3 = derive(ex3['total'], ex3['alloc'], ex3['maxim'])  # type: ignore[arg-type]
+        s3 = safety(n3, ex3['alloc'], a3)  # type: ignore[arg-type]
+        self.assertEqual(a3, [2, 2, 2, 1])
+        self.assertTrue(s3.safe)
+        self.assertEqual(s3.sequence, (1, 0, 2, 3))
 
     def test_unsafe_state_reports_blocked_processes(self) -> None:
         total = [3, 3]
